@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Product Finder — Clearance Event</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF9F6;
+    --plum:#2E1A2B;
+    --rose:#C9184A;
+    --rose-soft:#F7D3DD;
+    --blush:#FBE9EE;
+    --gold:#B8860B;
+    --line:#EBD9DD;
+    --grey:#7A6B72;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter','Noto Sans SC',sans-serif;
+    background:var(--cream);
+    color:var(--plum);
+    min-height:100vh;
+  }
+  .app{
+    max-width:520px;
+    margin:0 auto;
+    padding-bottom:40px;
+    min-height:100vh;
+    background:var(--cream);
+  }
+  .sticky-top{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--cream);
+  }
+  header{
+    background:var(--cream);
+    padding:18px 18px 12px;
+  }
+  .title-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+    gap:10px;
+  }
+  h1{
+    font-family:'Fraunces','Noto Sans SC',serif;
+    font-weight:700;
+    font-size:21px;
+    margin:0;
+    letter-spacing:-0.01em;
+    flex:1;
+    min-width:0;
+  }
+  .header-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex:0 0 auto;
+  }
+  .count-badge{
+    font-size:11.5px;
+    color:var(--grey);
+    font-weight:500;
+    white-space:nowrap;
+  }
+  .lang-toggle{
+    display:flex;
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:999px;
+    padding:2px;
+    flex:0 0 auto;
+  }
+  .lang-btn{
+    border:none;
+    background:transparent;
+    padding:5px 11px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--grey);
+    cursor:pointer;
+    font-family:'Inter','Noto Sans SC',sans-serif;
+  }
+  .lang-btn.active{
+    background:var(--plum);
+    color:#fff;
+  }
+  .search-wrap{
+    position:relative;
+  }
+  #search{
+    width:100%;
+    padding:14px 44px 14px 16px;
+    border-radius:14px;
+    border:1.5px solid var(--line);
+    background:#fff;
+    font-size:16px;
+    font-family:'Inter','Noto Sans SC',sans-serif;
+    color:var(--plum);
+    outline:none;
+    transition:border-color .15s;
+  }
+  #search:focus{
+    border-color:var(--rose);
+  }
+  .search-icon{
+    position:absolute;
+    right:14px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--grey);
+    pointer-events:none;
+  }
+  .clear-btn{
+    position:absolute;
+    right:12px;
+    top:50%;
+    transform:translateY(-50%);
+    background:var(--rose-soft);
+    color:var(--rose);
+    border:none;
+    border-radius:50%;
+    width:24px;
+    height:24px;
+    font-size:14px;
+    line-height:1;
+    cursor:pointer;
+    display:none;
+    align-items:center;
+    justify-content:center;
+  }
+  .chips{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:14px 18px 12px;
+    scrollbar-width:none;
+    border-bottom:1px solid var(--line);
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto;
+    padding:7px 14px;
+    border-radius:999px;
+    background:#fff;
+    border:1.5px solid var(--line);
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--plum);
+    cursor:pointer;
+    white-space:nowrap;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    transition:all .12s;
+  }
+  .chip .dot{
+    width:8px;height:8px;border-radius:50%;
+    flex:0 0 auto;
+  }
+  .chip.active{
+    background:var(--plum);
+    border-color:var(--plum);
+    color:#fff;
+  }
+  .results{
+    padding:8px 18px 0;
+  }
+  .no-results{
+    text-align:center;
+    padding:50px 20px;
+    color:var(--grey);
+  }
+  .no-results .big{
+    font-size:32px;
+    margin-bottom:10px;
+  }
+  .no-results p{margin:4px 0;font-size:14px;}
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    margin-bottom:10px;
+    overflow:hidden;
+    transition:box-shadow .15s;
+  }
+  .card.open{
+    box-shadow:0 4px 18px rgba(46,26,43,0.08);
+  }
+  .card-head{
+    padding:13px 14px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    cursor:pointer;
+  }
+  .cat-dot{
+    width:10px;height:10px;border-radius:50%;flex:0 0 auto;
+    margin-top:3px;
+  }
+  .card-main{flex:1; min-width:0;}
+  .brand{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    color:var(--rose);
+    text-transform:uppercase;
+    margin-bottom:2px;
+  }
+  .name{
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--plum);
+    line-height:1.35;
+  }
+  .name-cn{
+    font-size:13px;
+    font-weight:500;
+    color:var(--plum);
+    line-height:1.5;
+  }
+  mark{
+    background:var(--rose-soft);
+    color:var(--rose);
+    border-radius:3px;
+    padding:0 1px;
+  }
+  .meta-row{
+    font-size:12px;
+    color:var(--grey);
+    margin-top:3px;
+  }
+  .chevron{
+    color:var(--grey);
+    transition:transform .2s;
+    flex:0 0 auto;
+    font-size:12px;
+  }
+  .card.open .chevron{transform:rotate(180deg);}
+  .card-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .25s ease;
+  }
+  .card-body-inner{
+    padding:0 14px 16px 36px;
+    border-top:1px solid var(--line);
+    margin-top:0;
+    padding-top:12px;
+  }
+  .cn-name{
+    font-size:13.5px;
+    color:var(--plum);
+    background:var(--blush);
+    padding:8px 10px;
+    border-radius:8px;
+    margin-bottom:10px;
+    line-height:1.5;
+  }
+  .section-label{
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--grey);
+    margin-bottom:6px;
+  }
+  .func-pills{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:12px;
+  }
+  .pill{
+    font-size:12.5px;
+    font-weight:600;
+    padding:6px 11px;
+    border-radius:8px;
+    background:var(--rose-soft);
+    color:var(--rose);
+  }
+  .pill.top-seller{
+    background:#FFF0D6;
+    color:#B8860B;
+  }
+  .sku-code{
+    font-size:10.5px;
+    color:var(--grey);
+    margin-top:2px;
+  }
+  .type-tag{
+    display:inline-block;
+    font-size:11.5px;
+    font-weight:600;
+    color:var(--plum);
+    background:#fff;
+    border:1px solid var(--line);
+    padding:4px 9px;
+    border-radius:7px;
+  }
+  .tip-banner{
+    margin:14px 18px 4px;
+    padding:12px 14px;
+    background:var(--blush);
+    border-radius:12px;
+    font-size:12.5px;
+    color:var(--plum);
+    line-height:1.5;
+  }
+  .tip-banner b{color:var(--rose);}
+  footer{
+    text-align:center;
+    padding:20px;
+    font-size:11px;
+    color:var(--grey);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sticky-top">
+  <header>
+    <div class="title-row">
+      <h1 id="titleText">Product Finder</h1>
+      <div class="header-right">
+        <div class="lang-toggle">
+          <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" id="btnZH" onclick="setLang('zh')">中文</button>
+        </div>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input id="search" type="text" autocomplete="off" autocorrect="off" spellcheck="false">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <button class="clear-btn" id="clearBtn">✕</button>
+    </div>
+    <div style="text-align:right; margin-top:8px;">
+      <span class="count-badge" id="countBadge">134 products</span>
+    </div>
+  </header>
+
+  <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="tip-banner" id="tipBanner"></div>
+
+  <div class="results" id="results"></div>
+
+  <footer id="footerText"></footer>
+</div>
+
+<script type="application/json" id="product-data">[{"category": "Brow Makeup", "productType": "Angled Eyebrow Pencil", "productTypeCN": "砍刀眉笔", "brand": "MARIE DALGAR", "nameEN": "MIST SWORD BROW PENCIL 01 COLD GREY BROWN", "fullNameEN": "MARIE DALGAR - MIST SWORD BROW PENCIL 01 COLD GREY BROWN", "nameCN": "MARIE DALGAR玛丽黛佳 烟凛砍刀眉笔 01冷灰棕 0.1g", "functions": ["Matte Finish"], "productCode": "13050200110854", "quickTags": [{"en": "Powdery Finish", "zh": "粉雾质感"}, {"en": "Natural Brow", "zh": "自然眉形"}], "topSeller": true}, {"category": "Brow Makeup", "productType": "Retractable Eyebrow Pencil", "productTypeCN": "旋转眉笔", "brand": "MARIE DALGAR", "nameEN": "SOFT SKETCH BROW PENCIL BR1 TENGMU COFFEE", "fullNameEN": "MARIE DALGAR - SOFT SKETCH BROW PENCIL BR1 TENGMU COFFEE", "nameCN": "MARIE DALGAR玛丽黛佳 柔雾速写眉笔 BR1藤木咖 0.15g", "functions": ["Waterproof"], "productCode": "13050200112223", "quickTags": [{"en": "Powdery Finish", "zh": "粉雾质感"}, {"en": "Natural Brow", "zh": "自然眉形"}, {"en": "Waterproof", "zh": "防水"}], "topSeller": true}, {"category": "Brow Makeup", "productType": "Retractable Eyebrow Pencil", "productTypeCN": "旋转眉笔", "brand": "BABREA", "nameEN": "THIN AUTO EYEBROW PENCIL 04 RICH BROWN.", "fullNameEN": "BABREA - THIN AUTO EYEBROW PENCIL 04 RICH BROWN.", "nameCN": "BABREA芭贝拉 细致生动眉笔 04暖棕 90mg", "functions": [], "productCode": "13050200112355", "quickTags": [{"en": "Fine-Tip", "zh": "细笔头"}, {"en": "Natural Brow", "zh": "自然眉形"}, {"en": "Waterproof", "zh": "防水"}, {"en": "Smudge-Proof", "zh": "不易脱色"}], "topSeller": true}, {"category": "Brow Makeup", "productType": "Eyebrow Powder/Gel", "productTypeCN": "眉粉/眉胶", "brand": "UKISS", "nameEN": "FLUFFY TRICOLOR BROW POWDER 02 - LIGHT COLOR", "fullNameEN": "UKISS - FLUFFY TRICOLOR BROW POWDER 02 - LIGHT COLOR", "nameCN": "ukiss悠珂思 眉飞色雾立体三色眉粉 02 4g", "functions": ["Waterproof"], "productCode": "13050200210069", "quickTags": [{"en": "Gradient", "zh": "渐变"}, {"en": "Natural Brow", "zh": "自然眉形"}, {"en": "Waterproof", "zh": "防水"}], "topSeller": false}, {"category": "Brow Makeup", "productType": "Eyebrow Tint", "productTypeCN": "染眉膏", "brand": "UKISS", "nameEN": "PICTURESQUE EYEBROW STAIN 02", "fullNameEN": "UKISS - PICTURESQUE EYEBROW STAIN 02", "nameCN": "ukiss 柔画染眉膏 02#深咖 5g", "functions": ["Waterproof", "Long-Lasting", "Smudge-Proof"], "productCode": "13050200310247", "quickTags": [{"en": "Tinted", "zh": "染色"}, {"en": "Long-Lasting", "zh": "持久"}, {"en": "Waterproof", "zh": "防水"}], "topSeller": false}, {"category": "Brow Makeup", "productType": "Retractable Eyebrow Pencil", "productTypeCN": "旋转眉笔", "brand": "MARIE DALGAR", "nameEN": "SOFT SKETCH BROW PENCIL GY2 MIST GREY BROWN", "fullNameEN": "MARIE DALGAR - SOFT SKETCH BROW PENCIL GY2 MIST GREY BROWN", "nameCN": "MARIE DALGAR玛丽黛佳 柔雾速写眉笔 GY2雾灰棕 0.15g", "functions": ["Matte Finish", "Waterproof"], "productCode": "13050200112221", "quickTags": [{"en": "Powdery Finish", "zh": "粉雾质感"}, {"en": "Natural Brow", "zh": "自然眉形"}, {"en": "Waterproof", "zh": "防水"}], "topSeller": true}, {"category": "Brow Makeup", "productType": "Retractable Eyebrow Pencil", "productTypeCN": "旋转眉笔", "brand": "MARIE DALGAR", "nameEN": "SOFT SKETCH BROW PENCIL BR5 AMBER BROWN", "fullNameEN": "MARIE DALGAR - SOFT SKETCH BROW PENCIL BR5 AMBER BROWN", "nameCN": "MARIE DALGAR玛丽黛佳 柔雾速写眉笔 BR5琥珀棕 1.5g", "functions": ["Waterproof"], "productCode": "13050200112222", "quickTags": [{"en": "Powdery Finish", "zh": "粉雾质感"}, {"en": "Natural Brow", "zh": "自然眉形"}, {"en": "Waterproof", "zh": "防水"}], "topSeller": true}, {"category": "Brow Makeup", "productType": "Retractable Eyebrow Pencil", "productTypeCN": "旋转眉笔", "brand": "BABREA", "nameEN": "THIN AUTO EYEBROW PENCIL 01 ASH GREY.", "fullNameEN": "BABREA - THIN AUTO EYEBROW PENCIL 01 ASH GREY.", "nameCN": "BABREA芭贝拉 细致生动眉笔 01浅灰 90mg", "functions": [], "productCode": "13050200112353", "quickTags": [{"en": "Fine-Tip", "zh": "细笔头"}, {"en": "Natural Brow", "zh": "自然眉形"}, {"en": "Waterproof", "zh": "防水"}, {"en": "Smudge-Proof", "zh": "不易脱色"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "ROMANTIC BEAUTY", "nameEN": "GRADIENT BLUSH 11 PEACH BLOSSOM #01", "fullNameEN": "ROMANTIC BEAUTY - GRADIENT BLUSH 11 PEACH BLOSSOM #01", "nameCN": "RMT罗小曼 渐变腮红11月半桃花 4.1g", "functions": [], "productCode": "13030200210290", "quickTags": [{"en": "Gradient", "zh": "渐变"}, {"en": "Natural Flush", "zh": "自然红润"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "ROMANTIC BEAUTY", "nameEN": "GRADIENT BLUSH 06 EBONY ROSE #01", "fullNameEN": "ROMANTIC BEAUTY - GRADIENT BLUSH 06 EBONY ROSE #01", "nameCN": "RMT罗小曼 渐变腮红06乌木玫瑰 4.1g", "functions": [], "productCode": "13030200210289", "quickTags": [{"en": "Gradient", "zh": "渐变"}, {"en": "Natural Flush", "zh": "自然红润"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "HYNTOOR", "nameEN": "FILLED BLUSH #ROSE LYCHEE", "fullNameEN": "HYNTOOR - FILLED BLUSH #ROSE LYCHEE", "nameCN": "HYNTOOR黑兔 夹心腮红 #玫瑰荔子 8g", "functions": [], "productCode": "13030200211816", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Dewy Finish", "zh": "水润感"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "VEECCI", "nameEN": "CHEEK COLOR BLOOMING FOUR COLOR POWDER BLUSHER D00 #01", "fullNameEN": "VEECCI - CHEEK COLOR BLOOMING FOUR COLOR POWDER BLUSHER D00 #01", "nameCN": "VEECCI唯资 颊彩绽放四色腮红 D00心有所属 6g", "functions": [], "productCode": "13030200212063", "quickTags": [{"en": "Customizable", "zh": "可调配"}, {"en": "Multi-Shade", "zh": "多色"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "ROMANTIC BEAUTY", "nameEN": "GRADIENT BLUSH 18 POWDER MIST BOMB #01", "fullNameEN": "ROMANTIC BEAUTY - GRADIENT BLUSH 18 POWDER MIST BOMB #01", "nameCN": "RMT罗小曼 渐变腮红18粉雾弹 4.1g", "functions": ["Matte Finish"], "productCode": "13030200210291", "quickTags": [{"en": "Gradient", "zh": "渐变"}, {"en": "Natural Flush", "zh": "自然红润"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "ROMANTIC BEAUTY", "nameEN": "GRADIENT BLUSHER F28 GREY MIST POWDER COFFEE #01", "fullNameEN": "ROMANTIC BEAUTY - GRADIENT BLUSHER F28 GREY MIST POWDER COFFEE #01", "nameCN": "RMT罗小曼 渐变腮红 F28灰雾粉咖 5g", "functions": ["Matte Finish"], "productCode": "13030200210583", "quickTags": [{"en": "Gradient", "zh": "渐变"}, {"en": "Natural Flush", "zh": "自然红润"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "HYNTOOR", "nameEN": "FILLED BLUSH #CREAM PUFFS", "fullNameEN": "HYNTOOR - FILLED BLUSH #CREAM PUFFS", "nameCN": "HYNTOOR黑兔 夹心腮红 #奶油噗噗 8g", "functions": [], "productCode": "13030200211815", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Dewy Finish", "zh": "水润感"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "HYNTOOR", "nameEN": "FILLED BLUSH #ROCK SWEET APRICOT", "fullNameEN": "HYNTOOR - FILLED BLUSH #ROCK SWEET APRICOT", "nameCN": "HYNTOOR黑兔 夹心腮红 #洛克甜杏 8g", "functions": [], "productCode": "13030200211814", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Dewy Finish", "zh": "水润感"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Cream Blush", "productTypeCN": "腮红膏", "brand": "ROMANTIC BEAUTY", "nameEN": "MOUSSE AIR CUSHION BLUSH 02 FLUSHED", "fullNameEN": "ROMANTIC BEAUTY - MOUSSE AIR CUSHION BLUSH 02 FLUSHED", "nameCN": "RMT罗小曼 慕斯气垫腮红 02酡颜 3.8g", "functions": [], "productCode": "13030200210743", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Natural Flush", "zh": "自然红润"}], "topSeller": false}, {"category": "Cheek Makeup", "productType": "Cream Blush", "productTypeCN": "腮红膏", "brand": "UKISS", "nameEN": "TEMP CODE MOUSSE CREAM BLUSH 08", "fullNameEN": "UKISS - TEMP CODE MOUSSE CREAM BLUSH 08", "nameCN": "ukiss 温度暗号慕斯腮红膏 08# 3.2g", "functions": [], "productCode": "13030200211608", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Natural Flush", "zh": "自然红润"}], "topSeller": false}, {"category": "Cheek Makeup", "productType": "Cream Blush", "productTypeCN": "腮红膏", "brand": "ROMANTIC BEAUTY", "nameEN": "MOUSSE AIR CUSHION BLUSH 01 KOU POWDER", "fullNameEN": "ROMANTIC BEAUTY - MOUSSE AIR CUSHION BLUSH 01 KOU POWDER", "nameCN": "RMT罗小曼 慕斯气垫腮红 01寇粉 3.8g", "functions": [], "productCode": "13030200210742", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Natural Flush", "zh": "自然红润"}], "topSeller": false}, {"category": "Cheek Makeup", "productType": "Cream Blush", "productTypeCN": "腮红膏", "brand": "OUT OF OFFICE", "nameEN": "MATTE MOUSSE BLUSH 02", "fullNameEN": "OUT OF OFFICE - MATTE MOUSSE BLUSH 02", "nameCN": "OUT OF OFFICE 哑光慕斯腮红泥 02山杏 3g", "functions": ["Matte Finish"], "productCode": "13030200210928", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Natural Flush", "zh": "自然红润"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Cream Blush", "productTypeCN": "腮红膏", "brand": "VEECCI", "nameEN": "BOBO SWEET POTATO POWDER BLUSHER BOBO 01 WHITE PEACH ICE", "fullNameEN": "VEECCI - BOBO SWEET POTATO POWDER BLUSHER BOBO 01 WHITE PEACH ICE", "nameCN": "VEECCI唯资 啵啵麻薯腮红 啵啵白桃冰01 3g", "functions": [], "productCode": "13030200211648", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Natural Flush", "zh": "自然红润"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Liquid Blush", "productTypeCN": "腮红液", "brand": "ROMANTIC BEAUTY", "nameEN": "OXYGEN LIQUID BLUSH 02 THIN CHERRY", "fullNameEN": "ROMANTIC BEAUTY - OXYGEN LIQUID BLUSH 02 THIN CHERRY", "nameCN": "ROMANTIC BEAUTY罗小曼氧气液体腮红02薄樱 10g", "functions": [], "productCode": "13030200212038", "quickTags": [{"en": "Dewy Finish", "zh": "水润感"}, {"en": "Lightweight", "zh": "轻薄"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Liquid Blush", "productTypeCN": "腮红液", "brand": "OUT OF OFFICE", "nameEN": "NATURAL VOLUMIZING LIQUID BLUSH RM03", "fullNameEN": "OUT OF OFFICE - NATURAL VOLUMIZING LIQUID BLUSH RM03", "nameCN": "OUT OF OFFICE 自然丰盈液体腮红RM03 10ml", "functions": [], "productCode": "13030200211853", "quickTags": [{"en": "Dewy Finish", "zh": "水润感"}, {"en": "Lightweight", "zh": "轻薄"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "HYNTOOR", "nameEN": "FILLED BLUSH #SHY PEACH", "fullNameEN": "HYNTOOR - FILLED BLUSH #SHY PEACH", "nameCN": "HYNTOOR黑兔 夹心腮红 #害羞桃子 8g", "functions": [], "productCode": "13030200211817", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Dewy Finish", "zh": "水润感"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "HYNTOOR", "nameEN": "FILLED BLUSH #SPRING PEACH MOMENT", "fullNameEN": "HYNTOOR - FILLED BLUSH #SPRING PEACH MOMENT", "nameCN": "HYNTOOR黑兔 夹心腮红 #春桃一刻 8g", "functions": [], "productCode": "13030200211818", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Dewy Finish", "zh": "水润感"}], "topSeller": true}, {"category": "Cheek Makeup", "productType": "Powder Blush", "productTypeCN": "腮红粉", "brand": "HYNTOOR", "nameEN": "FILLED BLUSH #PINK EXTRACT POMELO", "fullNameEN": "HYNTOOR - FILLED BLUSH #PINK EXTRACT POMELO", "nameCN": "HYNTOOR黑兔 夹心腮红 #粉萃柚子 8g", "functions": [], "productCode": "13030200211819", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Dewy Finish", "zh": "水润感"}], "topSeller": true}, {"category": "Contour & Highlight", "productType": "Liquid Contour", "productTypeCN": "修容液", "brand": "LITTLE ONDINE", "nameEN": "SCULPTURE LIQUID CONTOUR AND HIGHLIGHTER 02", "fullNameEN": "LITTLE ONDINE - SCULPTURE LIQUID CONTOUR AND HIGHLIGHTER 02", "nameCN": "Little ONDINE小奥汀 雕刻笔高光修容液 02灰影浅棕 4.5g", "functions": ["Contour/Sculpting"], "productCode": "13030200310280", "quickTags": [{"en": "Sculpting", "zh": "塑形立体"}, {"en": "Liquid Formula", "zh": "液体质地"}], "topSeller": true}, {"category": "Contour & Highlight", "productType": "Liquid Highlighter", "productTypeCN": "高光液", "brand": "LITTLE ONDINE", "nameEN": "SCULPTURE LIQUID CONTOUR AND HIGHLIGHTER 01", "fullNameEN": "LITTLE ONDINE - SCULPTURE LIQUID CONTOUR AND HIGHLIGHTER 01", "nameCN": "Little ONDINE小奥汀 雕刻笔高光修容液 01雾光杏白 4.5g", "functions": ["Contour/Sculpting"], "productCode": "13030200110502", "quickTags": [{"en": "Sculpting", "zh": "塑形立体"}, {"en": "Liquid Formula", "zh": "液体质地"}], "topSeller": true}, {"category": "Contour & Highlight", "productType": "Powder Highlighter", "productTypeCN": "高光粉", "brand": "UKISS", "nameEN": "GEL HIGHLIGHTER WITH FINE SHIMMER 05", "fullNameEN": "UKISS - GEL HIGHLIGHTER WITH FINE SHIMMER 05", "nameCN": "ukiss焦点璀璨钻石高光 05白桃姬 4.2g", "functions": ["Whitening/Brightening"], "productCode": "13030200110677", "quickTags": [{"en": "Glow", "zh": "光泽感"}, {"en": "Finely-Milled", "zh": "粉质细腻"}], "topSeller": false}, {"category": "Contour & Highlight", "productType": "Powder Highlighter", "productTypeCN": "高光粉", "brand": "ROMANTIC BEAUTY", "nameEN": "VIENTIANA CHAMELEON HIGH GLOSS 11 GALACTIC KISSES", "fullNameEN": "ROMANTIC BEAUTY - VIENTIANA CHAMELEON HIGH GLOSS 11 GALACTIC KISSES", "nameCN": "罗小曼私模变色龙高光11银河吻", "functions": ["Glossy/Shine Finish"], "productCode": "13030200110183", "quickTags": [{"en": "Color-Shift", "zh": "变色效果"}, {"en": "Multidimensional Glow", "zh": "多层次光泽"}], "topSeller": false}, {"category": "Contour & Highlight", "productType": "Powder Highlighter", "productTypeCN": "高光粉", "brand": "LITTLE ONDINE", "nameEN": "HIGHLIGHTER POWDER 02", "fullNameEN": "LITTLE ONDINE - HIGHLIGHTER POWDER 02", "nameCN": "Little Ondine小奥汀 嘭嘭高光粉 02钻光瑰粉", "functions": [], "productCode": "13030200110540", "quickTags": [{"en": "Glow", "zh": "光泽感"}, {"en": "Finely-Milled", "zh": "粉质细腻"}], "topSeller": true}, {"category": "Contour & Highlight", "productType": "Powder Highlighter", "productTypeCN": "高光粉", "brand": "LITTLE ONDINE", "nameEN": "HIGHLIGHTER POWDER 01", "fullNameEN": "LITTLE ONDINE - HIGHLIGHTER POWDER 01", "nameCN": "Little Ondine小奥汀 嘭嘭高光粉 01缎光铂金", "functions": [], "productCode": "13030200110539", "quickTags": [{"en": "Glow", "zh": "光泽感"}, {"en": "Finely-Milled", "zh": "粉质细腻"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Gel Eyeliner Pen", "productTypeCN": "眼线胶笔", "brand": "LITTLE ONDINE", "nameEN": "DOUBLE-HEADED GEL EYELINER 02 DARK BROWN", "fullNameEN": "LITTLE ONDINE - DOUBLE-HEADED GEL EYELINER 02 DARK BROWN", "nameCN": "Little ONDINE小奥汀 极细笔刷双头眼线胶笔 02深棕色 60mg", "functions": ["Waterproof", "Smudge-Proof", "Long-Lasting"], "productCode": "13050400110764", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Fine-Tip", "zh": "细笔头"}, {"en": "Waterproof", "zh": "防水"}, {"en": "Smudge-Proof", "zh": "不晕染"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Gel Eyeliner Pen", "productTypeCN": "眼线胶笔", "brand": "BABREA", "nameEN": "SMOOTH CHARMING EYELINER 03 MOCHA BROWN", "fullNameEN": "BABREA - SMOOTH CHARMING EYELINER 03 MOCHA BROWN", "nameCN": "BABREA芭贝拉 流畅明眸眼线胶笔 03摩卡棕 0.05g", "functions": ["Waterproof", "Long-Lasting", "Smudge-Proof"], "productCode": "13050400110135", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Fine-Tip", "zh": "细笔头"}, {"en": "Waterproof", "zh": "防水"}, {"en": "Smudge-Proof", "zh": "不晕染"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Gel Eyeliner Pen", "productTypeCN": "眼线胶笔", "brand": "LITTLE ONDINE", "nameEN": "DOUBLE-HEADED GEL EYELINER 01 BLACK", "fullNameEN": "LITTLE ONDINE - DOUBLE-HEADED GEL EYELINER 01 BLACK", "nameCN": "Little ONDINE小奥汀 极细笔刷双头眼线胶笔 01黑色 60mg", "functions": ["Waterproof", "Smudge-Proof", "Long-Lasting"], "productCode": "13050400110763", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Fine-Tip", "zh": "细笔头"}, {"en": "Waterproof", "zh": "防水"}, {"en": "Smudge-Proof", "zh": "不晕染"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Under-Eye Highlighter Pen", "productTypeCN": "卧蚕笔", "brand": "ROMANTIC BEAUTY", "nameEN": "DOUBLE HEAD LYING SILKWORM PEN 03 SPARKLING #01", "fullNameEN": "ROMANTIC BEAUTY - DOUBLE HEAD LYING SILKWORM PEN 03 SPARKLING #01", "nameCN": "罗小曼 双头卧蚕笔03亮晶晶 卧蚕端02g+阴影端0.5g", "functions": ["Glossy/Shine Finish"], "productCode": "13050500111182", "quickTags": [{"en": "Shimmer", "zh": "珠光"}, {"en": "2-in-1", "zh": "二合一"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "4-Color Eyeshadow Palette", "productTypeCN": "多色眼影(4色及以下)", "brand": "ROMANTIC BEAUTY", "nameEN": "FOUR COLOR EYESHADOW 02 POWDER MIST GARDEN #01", "fullNameEN": "ROMANTIC BEAUTY - FOUR COLOR EYESHADOW 02 POWDER MIST GARDEN #01", "nameCN": "RMT罗小曼 四色眼影 02粉雾花园 2g", "functions": ["Matte Finish"], "productCode": "13050500310817", "quickTags": [{"en": "Multi-Shade", "zh": "多色可调"}, {"en": "Blendable", "zh": "易晕染"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "5-8 Color Eyeshadow Palette", "productTypeCN": "多色眼影(5至8色)", "brand": "VEECCI", "nameEN": "QIMENG FIVE COLOR EYE SHADOW DISC E02 #01", "fullNameEN": "VEECCI - QIMENG FIVE COLOR EYE SHADOW DISC E02 #01", "nameCN": "VEECCI唯资 绮梦五色眼影盘E02 5.2g", "functions": [], "productCode": "13050500310326", "quickTags": [{"en": "Multi-Shade", "zh": "多色可调"}, {"en": "Blendable", "zh": "易晕染"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Gel Eyeliner Pen", "productTypeCN": "眼线胶笔", "brand": "MARIE DALGAR", "nameEN": "SILKY PAINTING EYE LINER NIGHT SEA BLACK", "fullNameEN": "MARIE DALGAR - SILKY PAINTING EYE LINER NIGHT SEA BLACK", "nameCN": "MARIE DALGAR玛丽黛佳 柔滑写意眼线胶笔 夜海黑 0.05g", "functions": ["Waterproof", "Long-Lasting", "Smudge-Proof"], "productCode": "13050400110429", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Fine-Tip", "zh": "细笔头"}, {"en": "Waterproof", "zh": "防水"}, {"en": "Smudge-Proof", "zh": "不易晕染"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "Lengthening Mascara", "productTypeCN": "纤长睫毛膏", "brand": "UKISS", "nameEN": "DANDELION SLIGHTLY DENSE MASCARA 01", "fullNameEN": "UKISS - DANDELION SLIGHTLY DENSE MASCARA 01", "nameCN": "ukiss 蒲公英微浓睫毛膏 01微浓黑 5g", "functions": ["Lengthening", "Waterproof", "Curling"], "productCode": "13050100610333", "quickTags": [{"en": "Lengthening", "zh": "纤长"}, {"en": "Clump-Free", "zh": "不结块"}, {"en": "Waterproof", "zh": "防水"}, {"en": "Curling", "zh": "卷翘"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "ZEESEA", "nameEN": "GLITTER LIQUID EYE SHADOW 01", "fullNameEN": "ZEESEA - GLITTER LIQUID EYE SHADOW 01", "nameCN": "ZEESEA 亮眼液体眼影01 2.8g", "functions": ["Glossy/Shine Finish"], "productCode": "13050500111131", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "OUT OF OFFICE", "nameEN": "LIQUID EYE SHADOW PISA", "fullNameEN": "OUT OF OFFICE - LIQUID EYE SHADOW PISA", "nameCN": "OUT OF OFFICE 气质雾感液体眼影Pisa 1.5g", "functions": ["Matte Finish"], "productCode": "13050400210849", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "OUT OF OFFICE", "nameEN": "LIQUID EYE SHADOW LOVER BRIDGE", "fullNameEN": "OUT OF OFFICE - LIQUID EYE SHADOW LOVER BRIDGE", "nameCN": "OUT OF OFFICE 气质雾感液体眼影Lover Bridge 1.5g", "functions": ["Matte Finish"], "productCode": "13050500110271", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "OUT OF OFFICE", "nameEN": "LIQUID EYE SHADOW BOND STREET", "fullNameEN": "OUT OF OFFICE - LIQUID EYE SHADOW BOND STREET", "nameCN": "OUT OF OFFICE 气质雾感液体眼影Bond Street 1.5g", "functions": ["Matte Finish"], "productCode": "13050400210848", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Lengthening Mascara", "productTypeCN": "纤长睫毛膏", "brand": "MARIE DALGAR", "nameEN": "VINE LASH LENGTHENING MASCARA DEEP BLACK", "fullNameEN": "MARIE DALGAR - VINE LASH LENGTHENING MASCARA DEEP BLACK", "nameCN": "MARIE DALGAR玛丽黛佳 藤尾纤长睫毛膏 深邃黑 7g", "functions": ["Lengthening"], "productCode": "13050100610188", "quickTags": [{"en": "Lengthening", "zh": "纤长"}, {"en": "Clump-Free", "zh": "不结块"}, {"en": "Waterproof", "zh": "防水"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Lengthening Mascara", "productTypeCN": "纤长睫毛膏", "brand": "BABREA", "nameEN": "LIGHT SLIM MASCARA", "fullNameEN": "BABREA - LIGHT SLIM MASCARA", "nameCN": "BABREA芭贝拉 轻盈纤长睫毛膏 3.5g", "functions": ["Lengthening"], "productCode": "13050100610141", "quickTags": [{"en": "Lengthening", "zh": "纤长"}, {"en": "Clump-Free", "zh": "不结块"}, {"en": "Waterproof", "zh": "防水"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "4-Color Eyeshadow Palette", "productTypeCN": "多色眼影(4色及以下)", "brand": "ROMANTIC BEAUTY", "nameEN": "LEAVE LIGHT FOUR COLOR 02 SUNSET RIDE #01", "fullNameEN": "ROMANTIC BEAUTY - LEAVE LIGHT FOUR COLOR 02 SUNSET RIDE #01", "nameCN": "RMT罗小曼 留光四色眼影 02落日飞车 3.5g", "functions": [], "productCode": "13050500310474", "quickTags": [{"en": "Multi-Shade", "zh": "多色可调"}, {"en": "Blendable", "zh": "易晕染"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "4-Color Eyeshadow Palette", "productTypeCN": "多色眼影(4色及以下)", "brand": "LITTLE ONDINE", "nameEN": "IDOL AEGYO SAL PALETTE 02 - A", "fullNameEN": "LITTLE ONDINE - IDOL AEGYO SAL PALETTE 02 - A", "nameCN": "Little ONDINE小奥汀 爱豆四色卧蚕粉盘 02心动裸粉 4.5g", "functions": [], "productCode": "13050500312289", "quickTags": [{"en": "Shimmer", "zh": "珠光"}, {"en": "Under-Eye Highlight", "zh": "卧蚕提亮"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "4-Color Eyeshadow Palette", "productTypeCN": "多色眼影(4色及以下)", "brand": "LITTLE ONDINE", "nameEN": "IDOL AEGYO SAL PALETTE 01 - A", "fullNameEN": "LITTLE ONDINE - IDOL AEGYO SAL PALETTE 01 - A", "nameCN": "Little ONDINE小奥汀 爱豆四色卧蚕粉盘 01慵懒奶杏 4.5g", "functions": [], "productCode": "13050500312288", "quickTags": [{"en": "Shimmer", "zh": "珠光"}, {"en": "Under-Eye Highlight", "zh": "卧蚕提亮"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "ROMANTIC BEAUTY", "nameEN": "CHAMELEON LIQUID EYESHADOW 01 OPTIMIST", "fullNameEN": "ROMANTIC BEAUTY - CHAMELEON LIQUID EYESHADOW 01 OPTIMIST", "nameCN": "RMT罗小曼 变色龙液体眼影 01乐天派 1.5g", "functions": ["Matte Finish"], "productCode": "13050500110305", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "UKISS", "nameEN": "EMOTION DREAMER LIQUID EYESHADOW 09", "fullNameEN": "UKISS - EMOTION DREAMER LIQUID EYESHADOW 09", "nameCN": "ukiss 情绪造梦家液体眼影 09 1.5g", "functions": [], "productCode": "13050500111155", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "UKISS", "nameEN": "EMOTION DREAMER LIQUID EYESHADOW 02", "fullNameEN": "UKISS - EMOTION DREAMER LIQUID EYESHADOW 02", "nameCN": "ukiss 情绪造梦家液体眼影 02偷吻月亮 1.5g", "functions": [], "productCode": "13050500110358", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "UKISS", "nameEN": "EMOTION DREAMER LIQUID EYESHADOW 01", "fullNameEN": "UKISS - EMOTION DREAMER LIQUID EYESHADOW 01", "nameCN": "ukiss 情绪造梦家液体眼影 01垂眸星云 1.5g", "functions": [], "productCode": "13050500110357", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "UKISS", "nameEN": "EMOTION DREAMER LIQUID EYESHADOW 08", "fullNameEN": "UKISS - EMOTION DREAMER LIQUID EYESHADOW 08", "nameCN": "ukiss 情绪造梦家液体眼影 08 1.5g", "functions": [], "productCode": "13050500111154", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": false}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "OUT OF OFFICE", "nameEN": "LIQUID EYE SHADOW CRESCENT SPRING", "fullNameEN": "OUT OF OFFICE - LIQUID EYE SHADOW CRESCENT SPRING", "nameCN": "OUT OF OFFICE 气质雾感液体眼影 Crescent Spring 1.5g", "functions": ["Matte Finish"], "productCode": "13050400210229", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Liquid Eyeshadow", "productTypeCN": "眼影液", "brand": "OUT OF OFFICE", "nameEN": "LIQUID EYE SHADOW PATTAYA", "fullNameEN": "OUT OF OFFICE - LIQUID EYE SHADOW PATTAYA", "nameCN": "OUT OF OFFICE 气质雾感液体眼影Pattaya 1.5g", "functions": ["Matte Finish"], "productCode": "13050500110272", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": true}, {"category": "Eye Makeup", "productType": "Powder Eyeshadow", "productTypeCN": "眼影粉", "brand": "COLORKEY", "nameEN": "STAR TRAILS DIAMOND LIGHT EYESHADOW S02", "fullNameEN": "COLORKEY - STAR TRAILS DIAMOND LIGHT EYESHADOW S02", "nameCN": "COLORKEY珂拉琪 星轨钻光单色眼影 S02水星蓝 3g", "functions": [], "productCode": "13050500111364", "quickTags": [{"en": "Shimmer", "zh": "闪亮"}, {"en": "One-Swipe", "zh": "一抹上色"}], "topSeller": false}, {"category": "Face Makeup", "productType": "All-in-One Makeup Palette", "productTypeCN": "综合盘", "brand": "ROMANTIC BEAUTY", "nameEN": "FLORAL COMPREHENSIVE MAKEUP PALETTE 01 LOST MOUNTAIN CHERRY #01", "fullNameEN": "ROMANTIC BEAUTY - FLORAL COMPREHENSIVE MAKEUP PALETTE 01 LOST MOUNTAIN CHERRY #01", "nameCN": "RMT罗小曼 花谱彩妆综合盘 01遗落山樱 14g", "functions": [], "productCode": "13050500310794", "quickTags": [{"en": "Multi-Shade", "zh": "多色可调"}, {"en": "Blendable", "zh": "易晕染"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Concealer", "productTypeCN": "遮瑕膏", "brand": "ROMANTIC BEAUTY", "nameEN": "BEAUTY THREE COLOR PALETTE #01", "fullNameEN": "ROMANTIC BEAUTY - BEAUTY THREE COLOR PALETTE #01", "nameCN": "RMT罗小曼 三色遮瑕盘 4g", "functions": [], "productCode": "13030200410200", "quickTags": [{"en": "Color-Correcting", "zh": "修饰肤色"}, {"en": "Buildable", "zh": "可叠加"}], "topSeller": false}, {"category": "Face Makeup", "productType": "Concealer", "productTypeCN": "遮瑕膏", "brand": "UKISS", "nameEN": "CREAMY COVERAGE CONCEALER 02 #01", "fullNameEN": "UKISS - CREAMY COVERAGE CONCEALER 02 #01", "nameCN": "ukiss 奶油修颜遮瑕膏02 3.8g", "functions": ["Hydrating/Moisturizing", "Long-Lasting"], "productCode": "13030200410202", "quickTags": [{"en": "Buildable", "zh": "可叠加"}, {"en": "Color Coverage", "zh": "遮瑕"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": false}, {"category": "Face Makeup", "productType": "Cushion Foundation", "productTypeCN": "气垫", "brand": "MARIE DALGAR", "nameEN": "SEED SKIN FITTING LONGWEAR FOUNDATION CUSHION C01 PEACH", "fullNameEN": "MARIE DALGAR - SEED SKIN FITTING LONGWEAR FOUNDATION CUSHION C01 PEACH", "nameCN": "MARIE DALGAR玛丽黛佳 种籽贴肤锁妆气垫 C01桃氲 15g*2", "functions": ["Long-Lasting", "Hydrating/Moisturizing"], "productCode": "13030100610299", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Portable", "zh": "便携"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Cushion Foundation", "productTypeCN": "气垫", "brand": "MARIE DALGAR", "nameEN": "SEED SKIN FITTING LONGWEAR FOUNDATION CUSHION W01 FOG", "fullNameEN": "MARIE DALGAR - SEED SKIN FITTING LONGWEAR FOUNDATION CUSHION W01 FOG", "nameCN": "MARIE DALGAR玛丽黛佳 种籽贴肤锁妆气垫 W01皑雾 15g*2", "functions": ["Long-Lasting", "Hydrating/Moisturizing"], "productCode": "13030100610300", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Portable", "zh": "便携"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Cushion Foundation", "productTypeCN": "气垫", "brand": "MARIE DALGAR", "nameEN": "SEED SKIN FITTING LONGWEAR FOUNDATION CUSHION W02 WHEAT WHITE", "fullNameEN": "MARIE DALGAR - SEED SKIN FITTING LONGWEAR FOUNDATION CUSHION W02 WHEAT WHITE", "nameCN": "MARIE DALGAR玛丽黛佳 种籽贴肤锁妆气垫黑色 W02麦白 30g", "functions": ["Long-Lasting", "Hydrating/Moisturizing"], "productCode": "13030100610654", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Portable", "zh": "便携"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Cushion Foundation", "productTypeCN": "气垫", "brand": "PERFECT DIARY", "nameEN": "TRANSLUCENT BLURRING LONGWEAR CUSHION FOUNDATION B01", "fullNameEN": "PERFECT DIARY - TRANSLUCENT BLURRING LONGWEAR CUSHION FOUNDATION B01", "nameCN": "PERFECT DIARY 完美日记 剔透缎光锁妆气垫粉底液B01 12g*2", "functions": ["Whitening/Brightening"], "productCode": "13030100610780", "quickTags": [{"en": "Pore-Blurring", "zh": "模糊毛孔"}, {"en": "Long-Lasting", "zh": "持久"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Liquid/Cream Foundation", "productTypeCN": "粉底液/膏", "brand": "KATO-KATO", "nameEN": "JUST IN TUNE SHIMMERING FOUNDATION 03", "fullNameEN": "KATO-KATO - JUST IN TUNE SHIMMERING FOUNDATION 03", "nameCN": "KATO-KATO 恰好合拍微光粉底液 03捉个麦浪  30g", "functions": ["Whitening/Brightening"], "productCode": "13030100411423", "quickTags": [{"en": "Luminous", "zh": "光泽感"}, {"en": "Lightweight", "zh": "轻薄"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Liquid/Cream Foundation", "productTypeCN": "粉底液/膏", "brand": "MARIE DALGAR", "nameEN": "SEED SKIN FITTING LONGWEAR FOUNDATION W02 WHEAT WHITE", "fullNameEN": "MARIE DALGAR - SEED SKIN FITTING LONGWEAR FOUNDATION W02 WHEAT WHITE", "nameCN": "MARIE DALGAR玛丽黛佳 种籽贴肤锁妆粉底液 W02麦白 30g", "functions": ["Long-Lasting", "Hydrating/Moisturizing"], "productCode": "13030100411469", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Skin-Like Finish", "zh": "贴肤自然"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Liquid/Cream Foundation", "productTypeCN": "粉底液/膏", "brand": "PERFECT DIARY", "nameEN": "NUDE NATURAL FLAWLESS LIQUID FOUNDATION B10", "fullNameEN": "PERFECT DIARY - NUDE NATURAL FLAWLESS LIQUID FOUNDATION B10", "nameCN": "PERFECT DIARY 完美日记 轻薄无瑕粉底液B10 30ml", "functions": ["Oil Control/Acne Care", "Long-Lasting", "Hydrating/Moisturizing"], "productCode": "13030100411620", "quickTags": [{"en": "Lightweight", "zh": "轻薄"}, {"en": "Buildable", "zh": "可叠加"}, {"en": "Oil-Control", "zh": "控油"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Liquid/Cream Foundation", "productTypeCN": "粉底液/膏", "brand": "MARIE DALGAR", "nameEN": "SEED SKIN FITTING LONGWEAR FOUNDATION W01 FOG", "fullNameEN": "MARIE DALGAR - SEED SKIN FITTING LONGWEAR FOUNDATION W01 FOG", "nameCN": "MARIE DALGAR玛丽黛佳 种籽贴肤锁妆粉底液 W01皑雾 30ml", "functions": ["Long-Lasting", "Hydrating/Moisturizing"], "productCode": "13030100410834", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Skin-Like Finish", "zh": "贴肤自然"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Liquid/Cream Foundation", "productTypeCN": "粉底液/膏", "brand": "PERFECT DIARY", "nameEN": "NUDE NATURAL FLAWLESS LIQUID FOUNDATION B01", "fullNameEN": "PERFECT DIARY - NUDE NATURAL FLAWLESS LIQUID FOUNDATION B01", "nameCN": "完美日记 轻薄无瑕粉底液 B01", "functions": ["Oil Control/Acne Care", "Long-Lasting", "Hydrating/Moisturizing"], "productCode": "13030100410684", "quickTags": [{"en": "Lightweight", "zh": "轻薄"}, {"en": "Buildable", "zh": "可叠加"}, {"en": "Oil-Control", "zh": "控油"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Liquid/Cream Foundation", "productTypeCN": "粉底液/膏", "brand": "MARIE DALGAR", "nameEN": "SEED SKIN FITTING LONGWEAR FOUNDATION C01 PEACH", "fullNameEN": "MARIE DALGAR - SEED SKIN FITTING LONGWEAR FOUNDATION C01 PEACH", "nameCN": "MARIE DALGAR玛丽黛佳 种籽贴肤锁妆粉底液 C01桃氲 30ml", "functions": ["Long-Lasting", "Hydrating/Moisturizing"], "productCode": "13030100410833", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Skin-Like Finish", "zh": "贴肤自然"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Loose Powder", "productTypeCN": "散粉", "brand": "UKISS", "nameEN": "SALTY WIND MINT SETTING POWDER C01", "fullNameEN": "UKISS - SALTY WIND MINT SETTING POWDER C01", "nameCN": "ukiss 盐风薄荷定妆散粉 C01透明色 5g", "functions": ["Oil Control/Acne Care", "Long-Lasting"], "productCode": "13030100710101", "quickTags": [{"en": "Oil-Control", "zh": "控油"}, {"en": "Pore-Blurring", "zh": "模糊毛孔"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Loose Powder", "productTypeCN": "散粉", "brand": "UKISS", "nameEN": "DRUNK MORNING FOG SOFT FOCUS POWDER W02", "fullNameEN": "UKISS - DRUNK MORNING FOG SOFT FOCUS POWDER W02", "nameCN": "ukiss 微醺晨雾柔焦散粉 W02柔肤色 5g", "functions": ["Oil Control/Acne Care", "Long-Lasting"], "productCode": "13030100710104", "quickTags": [{"en": "Oil-Control", "zh": "控油"}, {"en": "Pore-Blurring", "zh": "模糊毛孔"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Loose Powder", "productTypeCN": "散粉", "brand": "UKISS", "nameEN": "SALTY WIND MINT SETTING POWDER C02", "fullNameEN": "UKISS - SALTY WIND MINT SETTING POWDER C02", "nameCN": "ukiss 盐风薄荷定妆散粉 C02冰透蓝 5g", "functions": ["Oil Control/Acne Care", "Long-Lasting"], "productCode": "13030100710102", "quickTags": [{"en": "Oil-Control", "zh": "控油"}, {"en": "Pore-Blurring", "zh": "模糊毛孔"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Pressed Powder", "productTypeCN": "粉饼", "brand": "ZEESEA", "nameEN": "REFRESHING SILKY POWDER M02 NATURAL", "fullNameEN": "ZEESEA - REFRESHING SILKY POWDER M02 NATURAL", "nameCN": "ZEESEA滋色 清透丝盈粉饼（M02#自然色） 8g", "functions": ["Oil Control/Acne Care", "Whitening/Brightening"], "productCode": "13030100310659", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Oil-Control", "zh": "控油"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Pressed Powder", "productTypeCN": "粉饼", "brand": "ZEESEA", "nameEN": "REFRESHING SILKY POWDER M00 LIGHT SKIN", "fullNameEN": "ZEESEA - REFRESHING SILKY POWDER M00 LIGHT SKIN", "nameCN": "ZEESEA滋色 清透丝盈粉饼（M00#浅肤色） 8g", "functions": ["Oil Control/Acne Care", "Whitening/Brightening"], "productCode": "13030100310657", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Oil-Control", "zh": "控油"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": true}, {"category": "Face Makeup", "productType": "Setting Spray", "productTypeCN": "定妆喷雾", "brand": "ZEESEA", "nameEN": "LONG LASTING SETTING SPRAY #GOLD", "fullNameEN": "ZEESEA - LONG LASTING SETTING SPRAY #GOLD", "nameCN": "滋色持妆光泽定妆喷雾 #GOLD", "functions": ["Long-Lasting"], "productCode": "13030400110117", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Fine Mist", "zh": "细雾"}], "topSeller": true}, {"category": "Hair Care", "productType": "Hair Oil/Lotion", "productTypeCN": "护发精油/乳", "brand": "LITTLE DREAM GARDEN", "nameEN": "SCENTED HAIR OIL FOR SHINY HAIR - PILLOWSIDE ROSE", "fullNameEN": "LITTLE DREAM GARDEN - SCENTED HAIR OIL FOR SHINY HAIR - PILLOWSIDE ROSE", "nameCN": "半亩花田盈泽香氛护发油（枕边玫瑰）100ml", "functions": ["Glossy/Shine Finish"], "productCode": "14110100210094", "quickTags": [{"en": "Shine", "zh": "顺滑光泽"}, {"en": "Frizz-Control", "zh": "控制毛躁"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Dual-Ended Lip Product", "productTypeCN": "双头唇部", "brand": "OUT OF OFFICE", "nameEN": "2 IN 1 ESSENCE LIP LINER & GLOSS 304 #LIP LINER", "fullNameEN": "OUT OF OFFICE - 2 IN 1 ESSENCE LIP LINER & GLOSS 304 #LIP LINER", "nameCN": "OUT OF OFFICE 双头纤雕精华唇釉304 1.5g+200mg", "functions": ["Glossy/Shine Finish"], "productCode": "13020100412860", "quickTags": [{"en": "2-in-1", "zh": "二合一"}, {"en": "Defined Lips", "zh": "唇形立体"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Glossy Lip Glaze", "productTypeCN": "亮面唇釉", "brand": "UKISS", "nameEN": "SPARKLING GLAZED LIP GLOSS S05", "fullNameEN": "UKISS - SPARKLING GLAZED LIP GLOSS S05", "nameCN": "ukiss 冰釉水漾凝光唇釉 S05 3g", "functions": ["Glossy/Shine Finish"], "productCode": "13020100413074", "quickTags": [{"en": "Glossy", "zh": "亮泽"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Glossy Lip Glaze", "productTypeCN": "亮面唇釉", "brand": "UKISS", "nameEN": "SPARKLING GLAZED LIP GLOSS S06", "fullNameEN": "UKISS - SPARKLING GLAZED LIP GLOSS S06", "nameCN": "ukiss 冰釉水漾凝光唇釉 S06 3g", "functions": ["Glossy/Shine Finish"], "productCode": "13020100413075", "quickTags": [{"en": "Glossy", "zh": "亮泽"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Glossy Lipstick", "productTypeCN": "亮面口红", "brand": "ROMANTIC BEAUTY", "nameEN": "CHISE LIP FREEZE 09 BLUSH ROSE", "fullNameEN": "ROMANTIC BEAUTY - CHISE LIP FREEZE 09 BLUSH ROSE", "nameCN": "罗小曼持色唇冻09胭粉玫瑰", "functions": ["Glossy/Shine Finish"], "productCode": "13020300111686", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Transfer-Proof", "zh": "不易沾染"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Glossy Lip Glaze", "productTypeCN": "亮面唇釉", "brand": "COLORKEY", "nameEN": "AIRY LIP MIRROR SERIES R704", "fullNameEN": "COLORKEY - AIRY LIP MIRROR SERIES R704", "nameCN": "COLORKEY珂拉琪 空气唇釉镜光系列  #R704  3g", "functions": ["Glossy/Shine Finish"], "productCode": "13020100412909", "quickTags": [{"en": "Glossy", "zh": "亮泽"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Glossy Lip Glaze", "productTypeCN": "亮面唇釉", "brand": "MARIE DALGAR", "nameEN": "PINK INKY WATERY LIP GLOSS N043", "fullNameEN": "MARIE DALGAR - PINK INKY WATERY LIP GLOSS N043", "nameCN": "MARIE DALGAR玛丽黛佳 粉墨水光唇釉 N043月光盐 2.1ml", "functions": ["Glossy/Shine Finish"], "productCode": "13020100412745", "quickTags": [{"en": "Glossy", "zh": "亮泽"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Lip Gloss", "productTypeCN": "唇蜜", "brand": "ROMANTIC BEAUTY", "nameEN": "TRANSLUCENT LIP GLOSS 03 ACID SALVA", "fullNameEN": "ROMANTIC BEAUTY - TRANSLUCENT LIP GLOSS 03 ACID SALVA", "nameCN": "罗小曼透光唇蜜03酸嘢芭乐", "functions": ["Whitening/Brightening", "Glossy/Shine Finish"], "productCode": "13020100110626", "quickTags": [{"en": "Glossy", "zh": "亮泽"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "COLORKEY", "nameEN": "BOUNCY CREAMY MULTI-PURPOSE MUD Q02", "fullNameEN": "COLORKEY - BOUNCY CREAMY MULTI-PURPOSE MUD Q02", "nameCN": "COLORKEY珂拉琪 弹弹奶绒多用泥 Q02 4.5g", "functions": ["Glossy/Shine Finish"], "productCode": "13020100415292", "quickTags": [{"en": "2-in-1 Lip+Cheek", "zh": "唇颊两用"}, {"en": "Buildable", "zh": "可叠加"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "COLORKEY", "nameEN": "BOUNCY CREAMY MULTI-PURPOSE MUD Q05", "fullNameEN": "COLORKEY - BOUNCY CREAMY MULTI-PURPOSE MUD Q05", "nameCN": "COLORKEY珂拉琪 弹弹奶绒多用泥 Q05 4.5g", "functions": ["Glossy/Shine Finish"], "productCode": "13020100415295", "quickTags": [{"en": "2-in-1 Lip+Cheek", "zh": "唇颊两用"}, {"en": "Buildable", "zh": "可叠加"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "COLORKEY", "nameEN": "BOUNCY CREAMY MULTI-PURPOSE MUD Q06", "fullNameEN": "COLORKEY - BOUNCY CREAMY MULTI-PURPOSE MUD Q06", "nameCN": "COLORKEY珂拉琪 弹弹奶绒多用泥 Q06 4.5g", "functions": ["Glossy/Shine Finish"], "productCode": "13020100415296", "quickTags": [{"en": "2-in-1 Lip+Cheek", "zh": "唇颊两用"}, {"en": "Buildable", "zh": "可叠加"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "LITTLE ONDINE", "nameEN": "MATTE LIP GLAZE 02", "fullNameEN": "LITTLE ONDINE - MATTE LIP GLAZE 02", "nameCN": "Little ONDINE小奥汀 花心唇泥 02怦怦花粉 2.4g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100414169", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "COLORKEY", "nameEN": "SILKY CREAMY MATTE LIP MUD #M02", "fullNameEN": "COLORKEY - SILKY CREAMY MATTE LIP MUD #M02", "nameCN": "colorkey珂拉琪 绵绵奶雾唇泥 M02 3g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100415406", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "LITTLE ONDINE", "nameEN": "MATTE LIP GLAZE 01", "fullNameEN": "LITTLE ONDINE - MATTE LIP GLAZE 01", "nameCN": "Little Ondine小奥汀 花心唇泥 01伊甸初生", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100414512", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "ROMANTIC BEAUTY", "nameEN": "LIP MUD M08 FRUSTRATED ROSE", "fullNameEN": "ROMANTIC BEAUTY - LIP MUD M08 FRUSTRATED ROSE", "nameCN": "RMT罗小曼 绵绵唇泥 M08灰心玫瑰 3g", "functions": ["Glossy/Shine Finish"], "productCode": "13020100410918", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Matte Lip Glaze", "productTypeCN": "哑光唇釉", "brand": "ROMANTIC BEAUTY", "nameEN": "CREAM LIP GLAZE 06 DROPS RED BROWN", "fullNameEN": "ROMANTIC BEAUTY - CREAM LIP GLAZE 06 DROPS RED BROWN", "nameCN": "RMT罗小曼 奶霜唇釉06沦陷红棕 3g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100410817", "quickTags": [{"en": "Long-Lasting", "zh": "持久"}, {"en": "Transfer-Proof", "zh": "不易沾染"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Matte Lip Glaze", "productTypeCN": "哑光唇釉", "brand": "HYNTOOR", "nameEN": "MACARON POWDERY FEEL LIP LACQUER B01", "fullNameEN": "HYNTOOR - MACARON POWDERY FEEL LIP LACQUER B01", "nameCN": "HYNTOOR黑兔 马卡龙粉感唇釉 B01 2.2g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100414960", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Velvet Finish", "zh": "丝绒质感"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Matte Lip Glaze", "productTypeCN": "哑光唇釉", "brand": "PERFECT DIARY", "nameEN": "WEIGHTLESS VELVET LIP STAIN 003", "fullNameEN": "PERFECT DIARY - WEIGHTLESS VELVET LIP STAIN 003", "nameCN": "PERFECT DIARY完美日记 薄透雾感名片唇釉 003 4g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100412552", "quickTags": [{"en": "Transfer-Proof", "zh": "不易沾杯"}, {"en": "Long-Lasting", "zh": "持久"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Matte Lip Glaze", "productTypeCN": "哑光唇釉", "brand": "PERFECT DIARY", "nameEN": "WEIGHTLESS LONG WEAR LIP STAIN 209", "fullNameEN": "PERFECT DIARY - WEIGHTLESS LONG WEAR LIP STAIN 209", "nameCN": "PERFECT DIARY 完美日记 锁色薄纱名片唇釉209 4ml", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100415642", "quickTags": [{"en": "Transfer-Proof", "zh": "不易沾杯"}, {"en": "Long-Lasting", "zh": "持久"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Matte Lip Glaze", "productTypeCN": "哑光唇釉", "brand": "HYNTOOR", "nameEN": "MACARON POWDERY FEEL LIP LACQUER B08", "fullNameEN": "HYNTOOR - MACARON POWDERY FEEL LIP LACQUER B08", "nameCN": "HYNTOOR黑兔 马卡龙粉感唇釉 B08 2.2g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100414961", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Velvet Finish", "zh": "丝绒质感"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Lip Gloss", "productTypeCN": "唇蜜", "brand": "LITTLE ONDINE", "nameEN": "MULTI-USE LIP AND CHEEK BALM 03 - HYDRATED GLOWING", "fullNameEN": "LITTLE ONDINE - MULTI-USE LIP AND CHEEK BALM 03 - HYDRATED GLOWING", "nameCN": "Little ONDINE小奥汀 双效唇颊蜜 #03冰摇莓果3.8g", "functions": ["Hydrating/Moisturizing", "Whitening/Brightening", "Glossy/Shine Finish"], "productCode": "13020100415834", "quickTags": [{"en": "2-in-1 Lip+Cheek", "zh": "唇颊两用"}, {"en": "Buildable", "zh": "可叠加"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Lip Gloss", "productTypeCN": "唇蜜", "brand": "HYNTOOR", "nameEN": "FANCY PLANET SHINY LIP GLOSS 008 PINK INK BEADS", "fullNameEN": "HYNTOOR - FANCY PLANET SHINY LIP GLOSS 008 PINK INK BEADS", "nameCN": "HYNTOOR黑兔异想星球亮泽唇蜜008", "functions": ["Glossy/Shine Finish"], "productCode": "13020100110717", "quickTags": [{"en": "Glossy", "zh": "亮泽"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Lip Gloss", "productTypeCN": "唇蜜", "brand": "HYNTOOR", "nameEN": "PINK PLANET SHINY LIP GLOSS PINK 05", "fullNameEN": "HYNTOOR - PINK PLANET SHINY LIP GLOSS PINK 05", "nameCN": "HYNTOOR黑兔 粉色星球亮泽唇蜜 Pink05 2.2g", "functions": ["Glossy/Shine Finish"], "productCode": "13020100110722", "quickTags": [{"en": "Glossy", "zh": "亮泽"}, {"en": "Hydrating", "zh": "保湿"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "COLORKEY", "nameEN": "BOUNCY CREAMY MULTI-PURPOSE MUD Q04", "fullNameEN": "COLORKEY - BOUNCY CREAMY MULTI-PURPOSE MUD Q04", "nameCN": "COLORKEY珂拉琪 弹弹奶绒多用泥 Q04 4.5g", "functions": [], "productCode": "13020100415294", "quickTags": [{"en": "2-in-1 Lip+Cheek", "zh": "唇颊两用"}, {"en": "Buildable", "zh": "可叠加"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "COLORKEY", "nameEN": "VELVETY LIP MOUSSE R608", "fullNameEN": "COLORKEY - VELVETY LIP MOUSSE R608", "nameCN": "COLORKEY珂拉琪 慕斯绒雾唇泥 R608 2g", "functions": ["Matte Finish"], "productCode": "13020100412040", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "COLORKEY", "nameEN": "VELVETY LIP MOUSSE R107", "fullNameEN": "COLORKEY - VELVETY LIP MOUSSE R107", "nameCN": "COLORKEY珂拉琪 慕斯绒雾唇泥 R107 2g", "functions": ["Matte Finish"], "productCode": "13020100412041", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "COLORKEY", "nameEN": "VELVETY LIP MOUSSE O106", "fullNameEN": "COLORKEY - VELVETY LIP MOUSSE O106", "nameCN": "COLORKEY珂拉琪 慕斯绒雾唇泥 O106 2g", "functions": ["Matte Finish"], "productCode": "13020100412043", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "HYNTOOR", "nameEN": "MACARON CANNED LIP MUD M03 PINK YAM", "fullNameEN": "HYNTOOR - MACARON CANNED LIP MUD M03 PINK YAM", "nameCN": "HYNTOOR黑兔 马卡龙罐装唇泥 M03粉红薯 6g", "functions": [], "productCode": "13020100414973", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "ROMANTIC BEAUTY", "nameEN": "LIP MUD M09 THAI SPECIAL TONE", "fullNameEN": "ROMANTIC BEAUTY - LIP MUD M09 THAI SPECIAL TONE", "nameCN": "罗小曼 绵绵唇泥M09泰式特调 3g", "functions": [], "productCode": "13020300111305", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": false}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "HYNTOOR", "nameEN": "MACARON POWDERY FEEL LIP MUD 13 NOUGAT OATS", "fullNameEN": "HYNTOOR - MACARON POWDERY FEEL LIP MUD 13 NOUGAT OATS", "nameCN": "HYNTOOR黑兔 马卡龙粉感唇泥 13 奶轧燕麦 3.5g", "functions": [], "productCode": "13020100414967", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "HYNTOOR", "nameEN": "MACARON POWDERY FEEL LIP MUD 14 GRAIN NUDE BROWN", "fullNameEN": "HYNTOOR - MACARON POWDERY FEEL LIP MUD 14 GRAIN NUDE BROWN", "nameCN": "HYNTOOR黑兔 马卡龙粉感唇泥 14 谷物裸棕 3.5g", "functions": [], "productCode": "13020100414968", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Lip Mud", "productTypeCN": "唇泥", "brand": "HYNTOOR", "nameEN": "MACARON POWDERY FEEL LIP MUD 103 FLUFFY PINK", "fullNameEN": "HYNTOOR - MACARON POWDERY FEEL LIP MUD 103 FLUFFY PINK", "nameCN": "HYNTOOR黑兔 马卡龙粉感唇泥 103粉绒绒 3.5g", "functions": [], "productCode": "13020100414966", "quickTags": [{"en": "Matte", "zh": "哑光"}, {"en": "Non-Drying", "zh": "不拔干"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Matte Lip Glaze", "productTypeCN": "哑光唇釉", "brand": "PERFECT DIARY", "nameEN": "WEIGHTLESS VELVET LIP STAIN 001", "fullNameEN": "PERFECT DIARY - WEIGHTLESS VELVET LIP STAIN 001", "nameCN": "PERFECT DIARY完美日记 薄透雾感名片唇釉 001 4g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100412551", "quickTags": [{"en": "Transfer-Proof", "zh": "不易沾杯"}, {"en": "Long-Lasting", "zh": "持久"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Matte Lip Glaze", "productTypeCN": "哑光唇釉", "brand": "PERFECT DIARY", "nameEN": "WEIGHTLESS VELVET LIP STAIN 002", "fullNameEN": "PERFECT DIARY - WEIGHTLESS VELVET LIP STAIN 002", "nameCN": "PERFECT DIARY完美日记 薄透雾感名片唇釉 002 4g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100412554", "quickTags": [{"en": "Transfer-Proof", "zh": "不易沾杯"}, {"en": "Long-Lasting", "zh": "持久"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Matte Lip Glaze", "productTypeCN": "哑光唇釉", "brand": "PERFECT DIARY", "nameEN": "WEIGHTLESS VELVET LIP STAIN 019", "fullNameEN": "PERFECT DIARY - WEIGHTLESS VELVET LIP STAIN 019", "nameCN": "PERFECT DIARY完美日记 薄透雾感名片唇釉 019 4g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100412553", "quickTags": [{"en": "Transfer-Proof", "zh": "不易沾杯"}, {"en": "Long-Lasting", "zh": "持久"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Matte Lip Glaze", "productTypeCN": "哑光唇釉", "brand": "PERFECT DIARY", "nameEN": "WEIGHTLESS VELVET LIP STAIN 007", "fullNameEN": "PERFECT DIARY - WEIGHTLESS VELVET LIP STAIN 007", "nameCN": "PERFECT DIARY 完美日记 薄透雾感名片唇釉007 4g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100415636", "quickTags": [{"en": "Transfer-Proof", "zh": "不易沾杯"}, {"en": "Long-Lasting", "zh": "持久"}], "topSeller": true}, {"category": "Lip Makeup", "productType": "Matte Lip Glaze", "productTypeCN": "哑光唇釉", "brand": "PERFECT DIARY", "nameEN": "WEIGHTLESS VELVET LIP STAIN 008", "fullNameEN": "PERFECT DIARY - WEIGHTLESS VELVET LIP STAIN 008", "nameCN": "PERFECT DIARY 完美日记 薄透雾感名片唇釉008 4g", "functions": ["Matte Finish", "Glossy/Shine Finish"], "productCode": "13020100415637", "quickTags": [{"en": "Transfer-Proof", "zh": "不易沾杯"}, {"en": "Long-Lasting", "zh": "持久"}], "topSeller": true}, {"category": "Makeup Remover", "productType": "Eye & Lip Makeup Remover", "productTypeCN": "眼唇卸", "brand": "UKISS", "nameEN": "CLOUDY BLUE MAKEUP REMOVER FOR EYES AND LIPS", "fullNameEN": "UKISS - CLOUDY BLUE MAKEUP REMOVER FOR EYES AND LIPS", "nameCN": "ukiss 云水之蓝眼唇卸妆液 70ml", "functions": ["Cleansing/Makeup Removal"], "productCode": "27010100110001", "quickTags": [{"en": "Gentle", "zh": "温和"}, {"en": "Cleansing", "zh": "清洁"}], "topSeller": false}, {"category": "Makeup Remover", "productType": "Oil Makeup Remover", "productTypeCN": "卸妆油", "brand": "GUYU", "nameEN": "PURIFYING CLEANSING OIL", "fullNameEN": "GUYU - PURIFYING CLEANSING OIL", "nameCN": "谷雨 净透水感卸妆油 135ml", "functions": ["Oil Control/Acne Care", "Cleansing/Makeup Removal"], "productCode": "23070500110120", "quickTags": [{"en": "Cleansing", "zh": "卸妆清洁"}, {"en": "Removes Waterproof Makeup", "zh": "可卸防水彩妆"}], "topSeller": true}, {"category": "Makeup Remover", "productType": "Water Makeup Remover", "productTypeCN": "卸妆水", "brand": "PERFECT DIARY", "nameEN": "MAKEUP REMOVER", "fullNameEN": "PERFECT DIARY - MAKEUP REMOVER", "nameCN": "完美日记 氨基酸轻柔净澈卸妆水 300ml", "functions": ["Cleansing/Makeup Removal"], "productCode": "23070600210150", "quickTags": [{"en": "Gentle", "zh": "温和"}, {"en": "Cleansing", "zh": "清洁"}], "topSeller": false}, {"category": "Makeup Remover", "productType": "Water Makeup Remover", "productTypeCN": "卸妆水", "brand": "UKISS", "nameEN": "PURIFY & SOOTHING MAKEUP REMOVER MICELLAR WATER", "fullNameEN": "UKISS - PURIFY & SOOTHING MAKEUP REMOVER MICELLAR WATER", "nameCN": "ukiss净透舒颜卸妆胶束水 300ml", "functions": ["Oil Control/Acne Care", "Cleansing/Makeup Removal"], "productCode": "27010200110048", "quickTags": [{"en": "Gentle", "zh": "温和"}, {"en": "Cleansing", "zh": "清洁"}], "topSeller": true}, {"category": "Skincare", "productType": "Whitening & Brightening Emulsion", "productTypeCN": "美白提亮乳液", "brand": "GUYU", "nameEN": "GLABRIDIN BRIGHTENING LUMINOUS EMULSION", "fullNameEN": "GUYU - GLABRIDIN BRIGHTENING LUMINOUS EMULSION", "nameCN": "谷雨 光果甘草雪肌柔光精萃乳 100ml", "functions": ["Whitening/Brightening"], "productCode": "23080100210052", "quickTags": [{"en": "Brightening", "zh": "提亮"}, {"en": "Gentle/Sensitive-Skin", "zh": "温和低敏"}], "topSeller": true}, {"category": "Skincare", "productType": "Firming & Anti-Aging Essence", "productTypeCN": "紧致抗衰精华液", "brand": "OSM", "nameEN": "FIRMING AND REPAIRING ESSENCE", "fullNameEN": "OSM - FIRMING AND REPAIRING ESSENCE", "nameCN": "欧诗漫 肌活紧致修护精华液 1.2ml*5支", "functions": ["Anti-Aging/Firming"], "productCode": "23150300110206", "quickTags": [{"en": "Firming", "zh": "紧致"}, {"en": "Repair", "zh": "修护"}], "topSeller": true}, {"category": "Skincare", "productType": "Eye Cream", "productTypeCN": "眼霜", "brand": "OSM", "nameEN": "PEARL FIRMING BRIGHTEN MASSAGE EYE CREAM", "fullNameEN": "OSM - PEARL FIRMING BRIGHTEN MASSAGE EYE CREAM", "nameCN": "欧诗漫 珍珠御纹睛采按摩眼霜 5ml", "functions": ["Whitening/Brightening", "Anti-Aging/Firming"], "productCode": "23010200310070", "quickTags": [{"en": "Firming", "zh": "紧致"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": true}, {"category": "Skincare", "productType": "Eye Cream", "productTypeCN": "眼霜", "brand": "OSM", "nameEN": "PEARL FIRMING BRIGHTEN MASSAGE EYE CREAM", "fullNameEN": "OSM - PEARL FIRMING BRIGHTEN MASSAGE EYE CREAM", "nameCN": "欧诗漫 珍珠御纹睛采按摩眼霜 20ml", "functions": ["Whitening/Brightening", "Anti-Aging/Firming"], "productCode": "23010200310070", "quickTags": [{"en": "Firming", "zh": "紧致"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": true}, {"category": "Skincare", "productType": "Whitening & Brightening Face Cream", "productTypeCN": "美白提亮面霜", "brand": "OSM", "nameEN": "LUCENT SHINING WHITENING CREAM", "fullNameEN": "OSM - LUCENT SHINING WHITENING CREAM", "nameCN": "欧诗漫 光耀钻白珍粹霜 50g", "functions": ["Whitening/Brightening"], "productCode": "23080200310141", "quickTags": [{"en": "Brightening", "zh": "美白提亮"}, {"en": "Even Tone", "zh": "均匀肤色"}], "topSeller": false}, {"category": "Skincare", "productType": "Facial Cleanser", "productTypeCN": "洁面乳", "brand": "BABREA", "nameEN": "RADIANCE DEEP CLEANSING FOAM", "fullNameEN": "BABREA - RADIANCE DEEP CLEANSING FOAM", "nameCN": "芭贝拉 晶耀焕采洁面乳120g", "functions": ["Cleansing/Makeup Removal"], "productCode": "23040300410088", "quickTags": [{"en": "Cleansing", "zh": "清洁"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": false}, {"category": "Skincare", "productType": "Facial Exfoliator", "productTypeCN": "去角质", "brand": "LITTLE DREAM GARDEN", "nameEN": "EXFOLIATOR GEL", "fullNameEN": "LITTLE DREAM GARDEN - EXFOLIATOR GEL", "nameCN": "半亩花田 去角质啫喱 150g", "functions": ["Exfoliating"], "productCode": "23090300110007", "quickTags": [{"en": "Exfoliating", "zh": "去角质"}, {"en": "Gentle", "zh": "温和"}], "topSeller": true}, {"category": "Skincare", "productType": "Hydrating & Moisturizing Sheet Mask", "productTypeCN": "补水保湿面膜", "brand": "MASK FAMILY", "nameEN": "MOISTURIZING & PLUMPING FACIAL MASK", "fullNameEN": "MASK FAMILY - MOISTURIZING & PLUMPING FACIAL MASK", "nameCN": "膜法世家补水澎润面膜", "functions": ["Hydrating/Moisturizing"], "productCode": "22020100110537", "quickTags": [{"en": "Hydrating", "zh": "保湿"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": true}, {"category": "Skincare", "productType": "Hydrating & Moisturizing Sheet Mask", "productTypeCN": "补水保湿面膜", "brand": "MASK FAMILY", "nameEN": "HYDRATING & MOISTURE PROTECTION FACIAL MASK", "fullNameEN": "MASK FAMILY - HYDRATING & MOISTURE PROTECTION FACIAL MASK", "nameCN": "膜法世家补水润护面膜", "functions": ["Hydrating/Moisturizing"], "productCode": "22020100110538", "quickTags": [{"en": "Hydrating", "zh": "保湿"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": true}, {"category": "Skincare", "productType": "Hydrating & Moisturizing Sheet Mask", "productTypeCN": "补水保湿面膜", "brand": "MASK FAMILY", "nameEN": "MOISTURIZING AND TENDERING FACIAL MASK", "fullNameEN": "MASK FAMILY - MOISTURIZING AND TENDERING FACIAL MASK", "nameCN": "膜法世家补水嫩肤面膜", "functions": ["Hydrating/Moisturizing"], "productCode": "22020100110536", "quickTags": [{"en": "Hydrating", "zh": "保湿"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": true}, {"category": "Skincare", "productType": "Whitening & Brightening Sheet Mask", "productTypeCN": "美白提亮面膜", "brand": "MASK FAMILY", "nameEN": "MOISTURIZING AND BRIGHTENING FACIAL MASK", "fullNameEN": "MASK FAMILY - MOISTURIZING AND BRIGHTENING FACIAL MASK", "nameCN": "膜法世家补水光泽面膜", "functions": ["Hydrating/Moisturizing", "Whitening/Brightening"], "productCode": "22020400110469", "quickTags": [{"en": "Hydrating", "zh": "保湿"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": true}, {"category": "Skincare", "productType": "Whitening & Brightening Sheet Mask", "productTypeCN": "美白提亮面膜", "brand": "MASK FAMILY", "nameEN": "HYDRATING BRIGHTENING BLACK MASK", "fullNameEN": "MASK FAMILY - HYDRATING BRIGHTENING BLACK MASK", "nameCN": "膜法世家水润亮肤黑面膜", "functions": ["Hydrating/Moisturizing", "Whitening/Brightening"], "productCode": "22020400110468", "quickTags": [{"en": "Hydrating", "zh": "保湿"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": true}, {"category": "Skincare", "productType": "Travel-Size Skincare Set", "productTypeCN": "护肤旅行装", "brand": "OSM", "nameEN": "DUAL-SOURCE WHITENING TINY CASE - PEARL ORIGIN WHITENING LOTION", "fullNameEN": "OSM - DUAL-SOURCE WHITENING TINY CASE - PEARL ORIGIN WHITENING LOTION", "nameCN": "欧诗漫 双源焕亮小白盒 20ml+20ml+8g+1.2ml*2支", "functions": ["Whitening/Brightening"], "productCode": "23160100110099", "quickTags": [{"en": "Brightening", "zh": "美白提亮"}, {"en": "Even Tone", "zh": "均匀肤色"}], "topSeller": false}, {"category": "Skincare", "productType": "Tone-Up Cream", "productTypeCN": "素颜霜", "brand": "LITTLE DREAM GARDEN", "nameEN": "SHIMMERING TONE-UP BODY LOTION - COLD IVORY", "fullNameEN": "LITTLE DREAM GARDEN - SHIMMERING TONE-UP BODY LOTION - COLD IVORY", "nameCN": "半亩花田 美白亮采轻透素颜霜 200g", "functions": ["Whitening/Brightening", "Tone-Up/Color Correcting"], "productCode": "14060100310273", "quickTags": [{"en": "Brightening", "zh": "提亮"}, {"en": "Shimmer", "zh": "微光感"}], "topSeller": true}, {"category": "Skincare", "productType": "Whitening & Brightening Toner", "productTypeCN": "美白提亮化妆水", "brand": "OSM", "nameEN": "LUCENT SHINING WHITENING LOTION", "fullNameEN": "OSM - LUCENT SHINING WHITENING LOTION", "nameCN": "欧诗漫 光耀钻白珍粹液 160ml", "functions": ["Whitening/Brightening"], "productCode": "23030300110178", "quickTags": [{"en": "Brightening", "zh": "美白提亮"}, {"en": "Even Tone", "zh": "均匀肤色"}], "topSeller": false}, {"category": "Skincare", "productType": "Hydrating & Moisturizing Wash-off Mask", "productTypeCN": "补水保湿泥膜", "brand": "MASK FAMILY", "nameEN": "CHERRY HYDRATING MOISTURIZING SLEEPING NO-WASH FACIAL MASK", "fullNameEN": "MASK FAMILY - CHERRY HYDRATING MOISTURIZING SLEEPING NO-WASH FACIAL MASK", "nameCN": "膜法世家 樱桃补水保湿睡眠免洗面膜 125g", "functions": ["Hydrating/Moisturizing"], "productCode": "22030400110016", "quickTags": [{"en": "Hydrating", "zh": "保湿"}, {"en": "Brightening", "zh": "提亮"}], "topSeller": true}, {"category": "Skincare", "productType": "Oil Control & Acne Care Wash-off Mask", "productTypeCN": "控油祛痘泥膜", "brand": "MASK FAMILY", "nameEN": "MUNG BEAN CLEANSING MUD MASK", "fullNameEN": "MASK FAMILY - MUNG BEAN CLEANSING MUD MASK", "nameCN": "膜法世家 绿豆清洁泥膜（经典版）125g", "functions": ["Oil Control/Acne Care", "Cleansing/Makeup Removal"], "productCode": "22030200110056", "quickTags": [{"en": "Oil-Control", "zh": "控油"}, {"en": "Pore-Clearing", "zh": "疏通毛孔"}], "topSeller": true}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('product-data').textContent);
+
+const CATEGORY_COLORS = {
+  "Face Makeup": "#E8927C",
+  "Contour & Highlight": "#D6B85A",
+  "Cheek Makeup": "#E0708A",
+  "Eye Makeup": "#6E8FC7",
+  "Brow Makeup": "#7FA87E",
+  "Lip Makeup": "#D45B8A",
+  "Skincare": "#5FA8C7",
+  "Hair Care": "#A97BB0",
+  "Makeup Remover": "#8C8C8C"
+};
+
+const CATEGORY_ZH = {
+  "Face Makeup": "底妆彩妆",
+  "Contour & Highlight": "修容高光",
+  "Cheek Makeup": "腮红彩妆",
+  "Eye Makeup": "眼部彩妆",
+  "Brow Makeup": "眉部彩妆",
+  "Lip Makeup": "唇部彩妆",
+  "Skincare": "护肤",
+  "Hair Care": "护发",
+  "Makeup Remover": "卸妆"
+};
+
+const FUNCTION_ZH = {
+  "Hydrating/Moisturizing": "保湿滋润",
+  "Whitening/Brightening": "美白提亮",
+  "Anti-Aging/Firming": "紧致抗衰",
+  "Oil Control/Acne Care": "控油祛痘",
+  "Lengthening": "纤长",
+  "Matte Finish": "哑光/雾面",
+  "Glossy/Shine Finish": "亮泽光感",
+  "Long-Lasting": "持久",
+  "Exfoliating": "去角质",
+  "Cleansing/Makeup Removal": "清洁卸妆",
+  "Tone-Up/Color Correcting": "素颜/调色",
+  "Contour/Sculpting": "修容立体",
+  "Waterproof": "防水",
+  "Smudge-Proof": "不晕染",
+  "Curling": "卷翘"
+};
+
+const STR = {
+  en: {
+    title: "Product Finder",
+    searchPlaceholder: "Type a product, brand, or type (e.g. mascara)",
+    all: "All",
+    tip: '💡 <b>Tip:</b> Search "mascara" to see every mascara brand and shade at once. Tap a result to see its category, product type, and known features (e.g. hydrating, matte, long-lasting). If no feature is listed, it\'s not stated in our data — check the packaging.',
+    noResultsTitle: "No matches found",
+    noResultsSub: "Try a different word, or check spelling / brand name.",
+    productType: "Product Type",
+    knownFeatures: "Features",
+    noFunc: "No verified features on file for this item.",
+    skuCode: "SKU Code",
+    footer: "Clearance Event Product Directory · Verified against Promoter Study Guide",
+    products: (n) => `${n} product${n===1?'':'s'}`
+  },
+  zh: {
+    title: "产品查找器",
+    searchPlaceholder: "输入产品、品牌或类型（如：睫毛膏）",
+    all: "全部",
+    tip: '💡 <b>提示：</b>搜索"睫毛膏"即可一次看到所有品牌和色号。点击结果可查看分类、产品类型和已知功效（如保湿、哑光、持久）。若未列出功效，表示我们的资料中没有说明——请查看产品包装。',
+    noResultsTitle: "未找到匹配结果",
+    noResultsSub: "请尝试其他关键词，或检查拼写/品牌名称。",
+    productType: "产品类型",
+    knownFeatures: "产品功效",
+    noFunc: "该产品暂无已核实的功效资料。",
+    skuCode: "产品编码",
+    footer: "清仓活动产品目录 · 功效资料已核对《促销员学习指南》",
+    products: (n) => `${n} 件产品`
+  }
+};
+
+let lang = 'en';
+let activeCategory = null;
+
+const categories = [...new Set(DATA.map(p => p.category))].sort();
+
+const searchInput = document.getElementById('search');
+const clearBtn = document.getElementById('clearBtn');
+const chipsEl = document.getElementById('chips');
+const resultsEl = document.getElementById('results');
+const countBadge = document.getElementById('countBadge');
+const tipBanner = document.getElementById('tipBanner');
+const titleText = document.getElementById('titleText');
+const footerText = document.getElementById('footerText');
+
+function setLang(l){
+  lang = l;
+  document.getElementById('btnEN').classList.toggle('active', l==='en');
+  document.getElementById('btnZH').classList.toggle('active', l==='zh');
+  document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+  titleText.textContent = STR[lang].title;
+  searchInput.placeholder = STR[lang].searchPlaceholder;
+  footerText.textContent = STR[lang].footer;
+  renderChips();
+  render();
+}
+
+function catLabel(cat){
+  return lang === 'zh' ? (CATEGORY_ZH[cat] || cat) : cat;
+}
+function funcLabel(f){
+  return lang === 'zh' ? (FUNCTION_ZH[f] || f) : f;
+}
+function typeLabel(p){
+  return lang === 'zh' ? p.productTypeCN : p.productType;
+}
+
+function renderChips(){
+  let html = `<div class="chip ${activeCategory===null?'active':''}" data-cat="">${STR[lang].all}</div>`;
+  categories.forEach(cat => {
+    const color = CATEGORY_COLORS[cat] || '#999';
+    html += `<div class="chip ${activeCategory===cat?'active':''}" data-cat="${cat}"><span class="dot" style="background:${color}"></span>${catLabel(cat)}</div>`;
+  });
+  chipsEl.innerHTML = html;
+  chipsEl.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const cat = chip.getAttribute('data-cat');
+      activeCategory = cat === '' ? null : cat;
+      renderChips();
+      render();
+    });
+  });
+}
+
+function escapeHtml(str){
+  return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function highlight(text, query){
+  if(!query) return escapeHtml(text);
+  const escaped = escapeHtml(text);
+  const q = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('('+q+')', 'ig');
+  return escaped.replace(re, '<mark>$1</mark>');
+}
+
+function matches(p, q){
+  if(!q) return true;
+  const tagText = p.quickTags.map(t => t.en + ' ' + t.zh).join(' ');
+  const hay = [p.brand, p.nameEN, p.nameCN, p.productType, p.productTypeCN, p.category,
+               catLabel(p.category), tagText].join(' ').toLowerCase();
+  return hay.includes(q);
+}
+
+function render(){
+  const q = searchInput.value.trim().toLowerCase();
+  clearBtn.style.display = q ? 'flex' : 'none';
+
+  let filtered = DATA.filter(p => matches(p, q));
+  if(activeCategory) filtered = filtered.filter(p => p.category === activeCategory);
+
+  // Top sellers first, then alphabetical: Brand, then Product name
+  filtered = filtered.slice().sort((a, b) => {
+    if(a.topSeller !== b.topSeller) return a.topSeller ? -1 : 1;
+    const brandCmp = a.brand.toLowerCase().localeCompare(b.brand.toLowerCase());
+    if(brandCmp !== 0) return brandCmp;
+    return a.nameEN.toLowerCase().localeCompare(b.nameEN.toLowerCase());
+  });
+
+  countBadge.textContent = STR[lang].products(filtered.length);
+  tipBanner.innerHTML = STR[lang].tip;
+  tipBanner.style.display = (q || activeCategory) ? 'none' : 'block';
+
+  if(filtered.length === 0){
+    resultsEl.innerHTML = `<div class="no-results"><div class="big">🔍</div><p><b>${STR[lang].noResultsTitle}</b></p><p>${STR[lang].noResultsSub}</p></div>`;
+    return;
+  }
+
+  resultsEl.innerHTML = filtered.map((p, i) => {
+    const color = CATEGORY_COLORS[p.category] || '#999';
+    const topSellerPill = p.topSeller
+      ? `<span class="pill top-seller">${lang === 'zh' ? '🔥 热卖爆款' : '🔥 Top Seller'}</span>`
+      : '';
+    const funcPills = (p.quickTags.length || p.topSeller)
+      ? `<div class="func-pills">${topSellerPill}${p.quickTags.map(t => `<span class="pill">${escapeHtml(lang === 'zh' ? t.zh : t.en)}</span>`).join('')}</div>`
+      : `<div class="no-func">${STR[lang].noFunc}</div>`;
+
+    const nameMain = lang === 'zh'
+      ? `<div class="name-cn">${p.topSeller ? '🔥 ' : ''}${highlight(p.nameCN, q)}</div>`
+      : `<div class="brand">${p.topSeller ? '🔥 ' : ''}${highlight(p.brand, q)}</div><div class="name">${highlight(p.nameEN, q)}</div>`;
+
+    const cnBlock = lang === 'zh'
+      ? `<div class="cn-name">${highlight(p.fullNameEN, q)}</div>`
+      : `<div class="cn-name">${highlight(p.nameCN, q)}</div>`;
+
+    return `
+    <div class="card" data-idx="${i}">
+      <div class="card-head" onclick="toggleCard(this)">
+        <span class="cat-dot" style="background:${color}"></span>
+        <div class="card-main">
+          ${nameMain}
+          <div class="meta-row">${escapeHtml(catLabel(p.category))} · ${highlight(typeLabel(p), q)}</div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          ${cnBlock}
+          <div class="section-label">${STR[lang].productType}</div>
+          <div style="margin-bottom:12px;"><span class="type-tag">${escapeHtml(typeLabel(p))}</span></div>
+          <div class="section-label">${STR[lang].knownFeatures}</div>
+          ${funcPills}
+          <div class="sku-code">${STR[lang].skuCode}: ${escapeHtml(p.productCode)}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(headEl){
+  const card = headEl.closest('.card');
+  const body = card.querySelector('.card-body');
+  const isOpen = card.classList.contains('open');
+  document.querySelectorAll('.card.open').forEach(c => {
+    if(c !== card){
+      c.classList.remove('open');
+      c.querySelector('.card-body').style.maxHeight = null;
+    }
+  });
+  if(isOpen){
+    card.classList.remove('open');
+    body.style.maxHeight = null;
+  } else {
+    card.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+searchInput.addEventListener('input', render);
+clearBtn.addEventListener('click', () => {
+  searchInput.value = '';
+  render();
+  searchInput.focus();
+});
+
+setLang('en');
+</script>
+</body>
+</html>
